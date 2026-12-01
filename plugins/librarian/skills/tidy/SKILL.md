@@ -5,7 +5,7 @@ description: Bring the Obsidian vault in sync with its conventions. Adopts exist
 
 # tidy
 
-One job: make the vault match `CONVENTIONS.md`. Existing notes with no frontmatter are just the "out of sync" case, so adopting them and fixing drift are the same procedure. Read `CONVENTIONS.md` first. Work on a git branch (`git branch --show-current`; if on `main`, ask to switch to `memory-bank-trial`). Optional scope argument: a folder to tidy, else the whole vault.
+One job: make the vault match the conventions. Existing notes with no frontmatter are just the "out of sync" case, so adopting them and fixing drift are the same procedure. Read `${CLAUDE_PLUGIN_ROOT}/references/CONVENTIONS.md` first. Work on a git branch (`git branch --show-current`; if on `main`, ask to switch to `memory-bank-trial`). Optional scope argument: a folder to tidy, else the whole vault.
 
 ## 1. Scan (read-only)
 
@@ -25,7 +25,7 @@ For each unshelved note, read it and propose: shelf (an existing project folder;
 ## 3. Apply (after approval)
 
 - Adoption: **prepend** the frontmatter block only; the note body is never touched (check the diff shows zero deleted lines).
-- Create or update shelf `INDEX.md` files, root `INDEX.md`, `_types.md`, `inbox/INDEX.md` using the formats in `CONVENTIONS.md`. Attachments get attachment lines. Count open `- [ ]` lines per note.
+- Create or update shelf `INDEX.md` files, root `INDEX.md`, `_types.md`, `inbox/INDEX.md` using the formats in `${CLAUDE_PLUGIN_ROOT}/references/CONVENTIONS.md`. Attachments get attachment lines. Count open `- [ ]` lines per note.
 - Unambiguous fixes only: add a missing index line, remove a dangling entry.
 - Index over 25 entries: split into sub-indexes, parent keeps one summary line each.
 - If an index line was hand-edited by the owner, **ask** before changing it.

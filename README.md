@@ -10,7 +10,7 @@ A Claude Code plugin with skills for keeping knowledge in an Obsidian vault.
 | `/librarian:recall` | Answers questions from the vault and lists pending actions |
 | `/librarian:tidy` | Brings the vault in line with its conventions and rebuilds indexes |
 
-The skills read a `CONVENTIONS.md` file that defines the vault formats. It is not included in this repository.
+The vault formats are defined in [CONVENTIONS.md](plugins/librarian/references/CONVENTIONS.md), which is installed with the plugin.
 
 ## Install
 
@@ -43,6 +43,7 @@ The marketplace references this repository as follows:
 ```
 plugins/librarian/
   .claude-plugin/plugin.json        plugin manifest
+  references/CONVENTIONS.md         vault formats the skills follow
   skills/<name>/SKILL.md            one folder per skill
 ```
 

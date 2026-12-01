@@ -5,7 +5,7 @@ description: Answer "what do we know about X?" from the Obsidian vault by walkin
 
 # recall
 
-Read-only. Read `CONVENTIONS.md` for formats. Answer only from vault content; if nothing is found, say so.
+Read-only. Read `${CLAUDE_PLUGIN_ROOT}/references/CONVENTIONS.md` for formats. Answer only from vault content; if nothing is found, say so.
 
 ## Modes
 

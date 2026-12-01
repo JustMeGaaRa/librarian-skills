@@ -5,7 +5,7 @@ description: Save a Claude session (or a transcript file) into the Obsidian vaul
 
 # capture
 
-Turn a session into well-organized vault files. Input: the live conversation, or a transcript file path given in the request. Read `CONVENTIONS.md` first and follow it exactly.
+Turn a session into well-organized vault files. Input: the live conversation, or a transcript file path given in the request. Read `${CLAUDE_PLUGIN_ROOT}/references/CONVENTIONS.md` first and follow it exactly.
 
 ## Procedure
 

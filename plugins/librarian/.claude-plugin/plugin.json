@@ -1,0 +1,11 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "librarian",
+  "version": "0.1.0",
+  "description": "Capture, recall and tidy notes in an Obsidian vault",
+  "author": {
+    "name": "JustMeGaaRa",
+    "email": "pavlo.hodysh@gmail.com"
+  },
+  "license": "MIT"
+}

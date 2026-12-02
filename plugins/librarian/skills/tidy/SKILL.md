@@ -15,20 +15,11 @@ One job: make the vault match the conventions. Existing notes with no frontmatte
 
 ## Never touch
 
-tidy only gives frontmatter to ordinary notes that lack it. It never adds frontmatter to, or edits, anything below. This is enforced by a `PreToolUse` hook (`hooks/tidy-guard.js`, declared in this skill's frontmatter), so a blocked write is final: do not try to work around it with Bash or another tool.
-
-- **Folders** (any depth, case-insensitive): `.git`, `.github`, `.gitlab`, `.husky`, `.circleci`, `.claude`, `.claude-plugin`, `.codex`, `.agents`, `.agent`, `.cursor`, `.windsurf`, `.gemini`, `.copilot`, `.continue`, `.aider`, `.opencode`, `.kiro`, `.roo`, `.cline`, `.clinerules`, `.obsidian`, `.trash`, `.vscode`, `.idea`, `.devcontainer`, `.logseq`, `_memory-bank-project`, `agents`, `skills`, `commands`, `hooks`, `prompts`, `subagents`, `node_modules`, `venv`, `.venv`, `__pycache__`, `.cache`, `dist`, `build`, `out`, `target`, `vendor`.
-- **Skill and agent files**: any `SKILL.*` (`SKILL.md`, `SKILL.txt`, any case), `*.agent.md`, `*.prompt.md`, `*.instructions.md`, `*.mdc`, and anything inside an `agents` or `skills` folder.
-- **Project and tool docs**: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `MEMORY.md`, `copilot-instructions.md`, `README.md`, `LICENSE.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`.
-- **Anything git ignores**: every path matched by `.gitignore` (any level), `.git/info/exclude` or global excludes, checked with `git check-ignore`. Add a pattern to `.gitignore` to protect more.
-- **File types**: everything that is not `.md` (including `*.bkp`, attachments, images, PDFs, diagrams).
-- **Notes that already have frontmatter**: left as they are.
-
-The only files tidy may write: a pure frontmatter prepend to an existing note without one (via Write, body unchanged), and the generated `INDEX.md`, `INDEX - <part>.md`, `_types.md`.
+A `PreToolUse` hook (`hooks/tidy-guard.js`, the single source of truth for exclusions) blocks writes to skills, agents, tool/config folders, project docs, non-`.md` files, anything in `.gitignore`, and notes that already have frontmatter. A blocked write is final: skip that file, do not work around it with Bash or another tool, and do not mention it in the report. The only writes allowed are a pure frontmatter prepend (via Write, body unchanged) to an existing note, and the generated `INDEX.md`, `INDEX - <part>.md`, `_types.md`.
 
 ## 1. Scan (read-only)
 
-Walk the scope, skipping everything in "Never touch" above. Classify:
+Walk the scope, skipping what "Never touch" excludes. Classify:
 - **unshelved**: `.md` notes without frontmatter that are not skills or agents (existing notes)
 - **missing from index**: notes with frontmatter not linked from their folder's `INDEX.md`
 - **dangling**: index links to files that don't exist

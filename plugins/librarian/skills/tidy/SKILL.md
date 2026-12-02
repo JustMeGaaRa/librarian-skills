@@ -20,6 +20,7 @@ tidy only gives frontmatter to ordinary notes that lack it. It never adds frontm
 - **Folders** (any depth, case-insensitive): `.git`, `.github`, `.gitlab`, `.husky`, `.circleci`, `.claude`, `.claude-plugin`, `.codex`, `.agents`, `.agent`, `.cursor`, `.windsurf`, `.gemini`, `.copilot`, `.continue`, `.aider`, `.opencode`, `.kiro`, `.roo`, `.cline`, `.clinerules`, `.obsidian`, `.trash`, `.vscode`, `.idea`, `.devcontainer`, `.logseq`, `_memory-bank-project`, `agents`, `skills`, `commands`, `hooks`, `prompts`, `subagents`, `node_modules`, `venv`, `.venv`, `__pycache__`, `.cache`, `dist`, `build`, `out`, `target`, `vendor`.
 - **Skill and agent files**: any `SKILL.*` (`SKILL.md`, `SKILL.txt`, any case), `*.agent.md`, `*.prompt.md`, `*.instructions.md`, `*.mdc`, and anything inside an `agents` or `skills` folder.
 - **Project and tool docs**: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `MEMORY.md`, `copilot-instructions.md`, `README.md`, `LICENSE.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`.
+- **Anything git ignores**: every path matched by `.gitignore` (any level), `.git/info/exclude` or global excludes, checked with `git check-ignore`. Add a pattern to `.gitignore` to protect more.
 - **File types**: everything that is not `.md` (including `*.bkp`, attachments, images, PDFs, diagrams).
 - **Notes that already have frontmatter**: left as they are.
 

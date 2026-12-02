@@ -5,6 +5,7 @@
 // Exit 2 = block (message goes back to Claude). Exit 0 = allow.
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 
 // Any path segment equal to one of these (case-insensitive) is off limits.
 const EXCLUDED_DIRS = new Set([
@@ -39,6 +40,14 @@ const EXCLUDED_FILE_PATTERNS = [
   /\.instructions\.md$/i,
 ];
 
+// Anything git ignores (.gitignore at any level, .git/info/exclude, global excludes) is off limits.
+// --no-index also covers files that are tracked but match a pattern. Skipped silently when the
+// folder is not a git repo (git exits 128), so the fixed lists below remain the baseline.
+function gitIgnored(file, cwd) {
+  const r = spawnSync("git", ["check-ignore", "-q", "--no-index", "--", file], { cwd, stdio: "ignore" });
+  return r.status === 0;
+}
+
 const INDEX_FILE = /^(index( - .+)?|_types)\.md$/i;
 
 function deny(reason) {
@@ -70,6 +79,7 @@ process.stdin.on("end", () => {
   if (badDir) deny(`${resolved} is inside excluded folder "${badDir}".`);
   if (EXCLUDED_FILES.has(lower) || EXCLUDED_FILE_PATTERNS.some((r) => r.test(base)))
     deny(`${base} is an excluded file (skill, agent, config, or project doc).`);
+  if (gitIgnored(resolved, input.cwd || process.cwd())) deny(`${base} is ignored by .gitignore.`);
   if (path.extname(lower) !== ".md") deny(`${base} is not a Markdown file.`);
 
   // Generated index files: tidy may create and update them.

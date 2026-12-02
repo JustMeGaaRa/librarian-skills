@@ -56,4 +56,4 @@ Existing checkbox lines in old notes are left as they are (reported as "no due d
 3. New shelves/categories are proposed first and created only after the owner says yes. A near-duplicate name (`My Website` vs `my-website`) maps to the existing shelf.
 4. Never delete notes. Never touch `.obsidian/`.
 5. Prefer small appends over whole-file rewrites (safer for synced folders).
-6. Never edit skill definition files (`SKILL.md`, `SKILL.txt` or similar).
+6. Never edit skill or agent definition files (`SKILL.*` in any case, anything in `agents`/`skills` folders) or tool/config folders. `tidy` enforces the full exclusion list with a hook (see `skills/tidy/SKILL.md`, "Never touch").

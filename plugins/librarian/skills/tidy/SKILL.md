@@ -1,54 +1,45 @@
 ---
 name: tidy
-description: Bring the Obsidian vault in sync with its conventions. Adopts existing notes that have no frontmatter (proposes shelf, type, labels, then applies on approval), rebuilds and splits indexes, reports drift and near-duplicate shelves/types. Use when the user says "tidy", "adopt my notes", "sync the vault", "reindex", or /tidy.
+description: Analyze and organize Obsidian vault for consistent conventions.
 hooks:
   PreToolUse:
-    - matcher: "Write|Edit|MultiEdit|NotebookEdit"
+    - matcher: "Write|Edit|NotebookEdit"
       hooks:
         - type: command
-          command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tidy-guard.js\""
+          command: node "${CLAUDE_PLUGIN_ROOT}/hooks/protect-guard.js"
 ---
 
 # tidy
 
-One job: make the vault match the conventions. Existing notes with no frontmatter are just the "out of sync" case, so adopting them and fixing drift are the same procedure. Read `${CLAUDE_PLUGIN_ROOT}/references/CONVENTIONS.md` first. Work on a git branch (`git branch --show-current`; if on `main`, ask to switch to `memory-bank-trial`). Optional scope argument: a folder to tidy, else the whole vault.
+Don't write or change anything until I explicitly ask you to. First, explore the current vault's folder structure and contents, then let me know what you think of its conventions. Would you recommend reordering any files or organizing them differently by purpose, context, or long-term note-taking needs?
 
-## Never touch
+## Assessment Criteria
 
-A `PreToolUse` hook (`hooks/tidy-guard.js`, the single source of truth for exclusions) blocks writes to skills, agents, tool/config folders, project docs, non-`.md` files, anything in `.gitignore`, and notes that already have frontmatter. A blocked write is final: skip that file, do not work around it with Bash or another tool, and do not mention it in the report. The only writes allowed are a pure frontmatter prepend (via Write, body unchanged) to an existing note, and the generated `INDEX.md`, `INDEX - <part>.md`, `_types.md`.
+- Don't worry about git and other environment details, just focus on the fact that this is a vault for notes and how they are organized, what needs improvement to survive new incoming data for as long as possible.
+- Don't bother with completeness aspect of you assessment and only pay attention to composition and restructuring of what is there. A split is possible, but not content change.
+- Focus on how the notes are grouped, named, and organized within the vault. Pay attention to folder hierarchy, naming conventions, and logical grouping of related notes. Consider if any folders should be merged or further subdivided to improve clarity and maintainability.
+- Pay attention to whether the current folder structure supports easy navigation and retrieval of notes, and suggest adjustments if necessary.
+- Also, consider if the naming conventions for files and folders are consistent and intuitive, and recommend improvements if needed.
 
-## 1. Scan (read-only)
+## Directions
 
-Walk the scope, skipping what "Never touch" excludes. Classify:
-- **unshelved**: `.md` notes without frontmatter that are not skills or agents (existing notes)
-- **missing from index**: notes with frontmatter not linked from their folder's `INDEX.md`
-- **dangling**: index links to files that don't exist
-- **invalid**: frontmatter with wrong keys or not 3–5 labels
-- **oversized**: an index with more than 25 entries
-- **near-duplicates**: shelves or types with similar names
-- **bootstrap gaps**: missing root `INDEX.md`, `_types.md`, `inbox/INDEX.md`
+Group by purpose (context) at the folder level, and use type as a property, not a folder.
 
-## 2. Decide (nothing written yet)
+**Why context beats type for folders**
 
-Read each unshelved note and decide shelf, type, status, date, 3-5 labels and a one-line summary yourself. Do **not** list notes or ask approval per file or folder. Only stop to ask about **risky** items; everything else goes straight to Apply.
+- You open notes by context. When you're working on Maritime, you want its call notes, estimate and spec together. You rarely say "show me every meeting I've ever had" in a way a folder has to answer.
+- Context decides what happens to a note. When a deal closes, you archive one folder. With type-based folders you'd have to find the Maritime pieces in five places.
+- Type-based folders don't survive growth. meetings/ becomes a flat list of hundreds of files where the client is only in the filename. You end up re-creating the grouping through naming conventions.
+- Permissions and privacy follow context too. Candidate data and client data need different handling, and that is easy with folders by purpose and hard with folders by type.
+- Context folders have a natural end. When a deal closes, its whole folder (meetings included) archives as one unit. With type folders you'd have to pick through a shared meetings folder to archive one client.
 
-Risky means any of: shelf unclear or a new shelf needed; near-duplicate shelves/types to merge; hand-edited index lines; 20+ notes landing in one folder; sensitive-looking content (credentials, personal, legal, financial, HR); a folder that looks like a code repo or app config rather than notes; an index split. Show them in one small table and wait for a yes/no/correction:
+**Rules of thumb**
 
-| Path | Risk | Why |
-|---|---|---|
-| `acme/legal/` | high | contracts, sensitive |
-| `misc/` | medium | no clear shelf |
+1. Top level and second level: purpose (area, then client, person or project).
+2. Inside a context: type subfolders only once there's enough volume (roughly more than 5 to 7 files).
+3. Cross-context views (all meetings, all estimates): properties and queries, not extra folders.
+4. Shared reference material that isn't tied to one context (the competency matrix, hiring kits, glossary) is the one place a type or topic grouping is right, because there is no owner to group under.
 
-Risk is `high` or `medium`. Skip anything the owner declines.
+## Outputs
 
-## 3. Apply
-
-- Adoption: **prepend** the frontmatter block only; the note body is never touched.
-- Create or update shelf `INDEX.md` files, root `INDEX.md`, `_types.md`, `inbox/INDEX.md` using the formats in `${CLAUDE_PLUGIN_ROOT}/references/CONVENTIONS.md`. Attachments get attachment lines. Count open `- [ ]` lines per note.
-- Unambiguous fixes (missing index line, dangling entry) are applied silently.
-- Index over 25 entries: split into sub-indexes, parent keeps one summary line each (put in the risk table first).
-- Never change a hand-edited index line or merge shelves/types without a yes from the table.
-
-## 4. Verify and report
-
-Re-scan quietly; run `git diff --numstat` and confirm existing notes show 0 deleted lines. Then report in at most 5 short lines: counts only (e.g. "42 notes got frontmatter, 3 indexes updated, 2 skipped"), what awaits a decision, and that nothing is committed (revert with `git restore`/`git switch main`). Never list individual files or changes. Do not commit unless asked.
+Finally, provide a summary of your assessment, highlighting the key areas where the vault's organization could be improved for better long-term maintainability and ease of use.

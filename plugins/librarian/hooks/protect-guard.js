@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// PreToolUse guard for the `tidy` skill. Deterministic: blocks any write that is not
-// (a) a pure frontmatter prepend to an existing, frontmatter-less, non-skill/agent .md note, or
-// (b) an edit of a generated index file (INDEX.md, "INDEX - <part>.md", _types.md).
+// PreToolUse guard for the librarian skills. Deterministic: blocks writes and edits to
+// system, tooling and external files (VCS, AI tooling, editor/vault internals, build output,
+// project docs, anything git-ignored). Everything else is allowed.
 // Exit 2 = block (message goes back to Claude). Exit 0 = allow.
 const fs = require("fs");
 const path = require("path");
-const { spawnSync } = require("child_process");
 
 // Any path segment equal to one of these (case-insensitive) is off limits.
 const EXCLUDED_DIRS = new Set([
@@ -19,7 +18,6 @@ const EXCLUDED_DIRS = new Set([
   "agents", "skills", "commands", "hooks", "prompts", "subagents",
   // editors / vault internals
   ".obsidian", ".trash", ".vscode", ".idea", ".vs", ".devcontainer", ".logseq",
-  "_memory-bank-project",
   // dependencies / build output / caches
   "node_modules", "venv", ".venv", "__pycache__", ".cache", ".next", ".nuxt", "dist", "build", "out", "target", "vendor",
 ]);
@@ -40,18 +38,49 @@ const EXCLUDED_FILE_PATTERNS = [
   /\.instructions\.md$/i,
 ];
 
-// Anything git ignores (.gitignore at any level, .git/info/exclude, global excludes) is off limits.
-// --no-index also covers files that are tracked but match a pattern. Skipped silently when the
-// folder is not a git repo (git exits 128), so the fixed lists below remain the baseline.
-function gitIgnored(file, cwd) {
-  const r = spawnSync("git", ["check-ignore", "-q", "--no-index", "--", file], { cwd, stdio: "ignore" });
-  return r.status === 0;
+// Anything matched by a .gitignore in the vault root is off limits. Plain file read and glob
+// match, no git needed. Supports comments, !negation, leading / (anchored), trailing / (dirs),
+// *, ? and **. Later rules win, as in git.
+function globToRegex(pattern) {
+  let anchored = pattern.startsWith("/") || pattern.slice(0, -1).includes("/");
+  let p = pattern.replace(/^\//, "");
+  let re = "";
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i];
+    if (c === "*" && p[i + 1] === "*") {
+      i++;
+      if (p[i + 1] === "/") { i++; re += "(?:.*/)?"; } else re += ".*";
+    } else if (c === "*") re += "[^/]*";
+    else if (c === "?") re += "[^/]";
+    else re += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  }
+  // Unanchored patterns match at any depth; a match also covers everything beneath it.
+  return new RegExp(`^${anchored ? "" : "(?:.*/)?"}${re}(?:/.*)?$`, "i");
 }
 
-const INDEX_FILE = /^(index( - .+)?|_types)\.md$/i;
+function gitIgnored(file, root) {
+  let text;
+  try { text = fs.readFileSync(path.join(root, ".gitignore"), "utf8"); } catch { return false; }
+  const rel = path.relative(root, file).split(path.sep).join("/");
+  if (!rel || rel.startsWith("..")) return false;
+  let ignored = false;
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim();
+    if (!line || line.startsWith("#")) continue;
+    const negate = line.startsWith("!");
+    if (negate) line = line.slice(1);
+    const dirOnly = line.endsWith("/");
+    if (dirOnly) line = line.slice(0, -1);
+    if (!line) continue;
+    // A dir-only rule applies to the parent folders, never to the file itself.
+    const subject = dirOnly ? rel.split("/").slice(0, -1).join("/") : rel;
+    if (subject && globToRegex(line).test(subject)) ignored = !negate;
+  }
+  return ignored;
+}
 
 function deny(reason) {
-  process.stderr.write(`tidy-guard: blocked. ${reason}\n`);
+  process.stderr.write(`protect-guard: blocked. ${reason}\n`);
   process.exit(2);
 }
 
@@ -74,27 +103,10 @@ process.stdin.on("end", () => {
     .split(/[\\/]+/).slice(0, -1);
   const base = path.basename(resolved);
   const lower = base.toLowerCase();
-
   const badDir = segments.find((s) => EXCLUDED_DIRS.has(s.toLowerCase()));
   if (badDir) deny(`${resolved} is inside excluded folder "${badDir}".`);
   if (EXCLUDED_FILES.has(lower) || EXCLUDED_FILE_PATTERNS.some((r) => r.test(base)))
     deny(`${base} is an excluded file (skill, agent, config, or project doc).`);
   if (gitIgnored(resolved, input.cwd || process.cwd())) deny(`${base} is ignored by .gitignore.`);
-  if (path.extname(lower) !== ".md") deny(`${base} is not a Markdown file.`);
-
-  // Generated index files: tidy may create and update them.
-  if (INDEX_FILE.test(base)) process.exit(0);
-
-  // Ordinary notes: only a pure prepend of frontmatter to a note that has none.
-  if (!fs.existsSync(resolved)) deny(`${base} does not exist; tidy never creates notes.`);
-  const original = fs.readFileSync(resolved, "utf8");
-  if (/^﻿?---\r?\n/.test(original)) deny(`${base} already has frontmatter.`);
-  if (tool !== "Write") deny(`${tool} cannot be used on notes; use Write to prepend frontmatter only.`);
-  const next = ti.content ?? "";
-  if (!next.endsWith(original) || next.length === original.length)
-    deny(`${base}: new content must be the original body unchanged, with a frontmatter block prepended.`);
-  const added = next.slice(0, next.length - original.length);
-  if (!/^---\r?\n[\s\S]*\r?\n---\r?\n+$/.test(added))
-    deny(`${base}: the prepended text must be a single frontmatter block.`);
   process.exit(0);
 });

@@ -6,9 +6,9 @@ A Claude Code plugin with skills for keeping knowledge in an Obsidian vault.
 
 | Skill | What it does |
 |---|---|
-| `/librarian:capture` | Saves a session or transcript into the vault as labeled, indexed Markdown files |
+| `/librarian:capture` | Saves a session or transcript into the vault as labeled Markdown files |
 | `/librarian:recall` | Answers questions from the vault and lists pending actions |
-| `/librarian:tidy` | Brings the vault in line with its conventions and rebuilds indexes |
+| `/librarian:tidy` | Brings the vault in line with its conventions |
 
 The vault formats are defined in [CONVENTIONS.md](plugins/librarian/references/CONVENTIONS.md), which is installed with the plugin.
 
